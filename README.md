@@ -1,73 +1,62 @@
 # MoveYoSelf
 
-Reminder cards ("10 flotari" every 30 minutes) in your browser, served from your own Windows PC.
+Aplicatie web cu card-uri care iti aduc aminte de obiceiurile pe care vrei sa le formezi, ce ruleaza pe PC-ul tau Windows.
 
-## Setup (once per PC)
-
+## Setup (pe PC-ul care va fi server)
 1. Double-click `MoveYoSelf.exe`.
-2. If SmartScreen warns you (the file is not signed): **More info**, then **Run anyway**.
-3. If Windows Firewall asks, allow **private networks**. Without this, phones cannot connect. It may need an admin. Your home network must also be set to **Private** in Windows (Settings > Network & Internet > your connection's properties); if it is set to Public, the private permission does not apply.
-4. The page opens at <http://localhost:4747>. Save it as a bookmark.
+2. Daca apare avertisment SmartScreen (the file is not signed): dai **More info** si **Run anyway**.
+3. Daca apare popup-ul de la Windows Firewall, da allow **private networks**. Daca nu faci asta, telefoanele nu se vor putea conecta. Conexiunea PC-ului la reteaua locala trebuie sa fie si ea setata pe **Private** (Settings > Network & Internet > your connection's properties). Daca e pe public, degeaba ai dat mai devreme pe private networks.
+4. O pagina de browser se va deschide pe link-ul <http://localhost:4747>. Daca nu se face automat, copiaza link-ul anterior intr-o pagina noua de browser. Poti face un bookmark la acest link.
 
-The server now starts with Windows. Double-clicking the exe again just opens the page. Running a newer exe updates the installed one.
+De acum inainte, server-ul porneste automat odata cu PC-ul. Daca dai iar double-click pe exe, doar o sa fii redirectionat catre pagina de browser a aplicatiei.
+Daca vrei sa-l opresti, o faci din Task Manager din tab-ul Processes si cauti "MoveYoSelf" si opresti procesul.
 
-## On a phone or another PC
+De pe alte device-uri, te poti conecta la server folosind unul din link-urile din partea de jos a paginii.
+De preferat, ar fi primul cu numele PC-ului, nu cel cu IP-ul, deoarece IP-ul se mai poate schimba.
 
-Connect to the same network and open one of the links at the bottom of the page. Prefer the link with the PC's name if it works, because the IP address can change. Otherwise, reserve the PC's IP in your router.
+## Pe telefon sau alt PC
 
-Tap the page once to allow sound.
+Conecteaza-te la aceeasi retea ca cea pe care este conectat PC-ul ce ruleaza server-ul si introdu link-ul mentionat in pasul anterior.
 
-## Notifications on the phone (ntfy)
 
-To get a notification even when the page is closed, at home or away:
+## (Optional) Notificari pe telefon (ntfy)
 
-1. Install the free **ntfy** app (Google Play, F-Droid or the App Store). No account is needed.
-2. On the phone, open MoveYoSelf, tap **Notificari pe telefon** at the top of the page and press **Activeaza pe acest telefon**. The phone gets its own random name: anyone who knows a name can read its messages.
-3. Tap the name to copy it. In the ntfy app, press **+** and paste it as the topic (server: `ntfy.sh`).
-4. Press **Trimite test**. The phone should get a notification within a few seconds.
+Ca sa poti primi notificari cand ai pagina inchisa si cand esti plecat de acasa.
 
-Each phone does this once. **Dezactiveaza** on a phone stops only that phone. On the PC running the server, the panel lists your active names: **×** stops one, and **Dezactiveaza toate telefoanele mele** stops all of them. Unsubscribing inside the ntfy app does not tell MoveYoSelf, and clearing a phone's browser data makes it forget its name, so remove names you no longer use from this list. The phone's browser remembers its name, so activating again reuses the same ntfy subscription. To keep a name you already subscribed to, type it in the field before pressing **Activeaza**.
+1. Instaleaza aplicatia gratuita **ntfy** (Google Play si App Store). N-ai nevoie de cont pe ea.
+2. Pe telefon, deschide din browser pagina MoveYoSelf, apasa pe **Notificari pe telefon** din partea de sus a paginii si apoi **Activeaza pe acest telefon**. Telefonul va primi un nume aleatoriu. Orice alt utilizator al aplicatiei care cunoaste acest nume va putea vedea mesajele.
+3. Apasa pe nume ca sa il copiezi. In aplicatia ntfy, apasa pe **+** si da paste la ce ai copiat (server: `ntfy.sh`).
+4. Apasa pe **Trimite test**. Telefonul in mod normal trebuie sa primeasca notificare.
 
-The PC sends the notifications, so it must be awake and connected to the internet. Tapping a notification opens the app if the phone is on the home network.
+Fiecare telefon face acest proces doar o data. **Dezactiveaza** pe un telefon va opri primirea de notificari doar pe acel telefon. Daca vei apasa apoi pe **Activeaza**, vei folosi acelasi nume ntfy si nu trebuie sa mai faci nimic in aplicatia ntfy. De pe PC-ul care ruleaza server-ul, poti dezactiva notificarile per nume ntfy, sau pentru toate odata. Daca vei da unsubscribe din aplicatia ntfy, aplicatia locala nu va face o actiune in acest sens si va incerca in continuare sa trimita notificari catre acel nume. Nu este grav, dar ca bune practici am sterge din lista numele neutilizate.
 
-## Users in a household
+PC-ul server este cel care trimite notificarile efectiv, ntfy fiind un intermediar. PC-ul trebuie sa fie pornit si sa aiba server-ul running ca sa faca acest proces.
 
-- The first time a device opens the page, it asks for your name. The browser remembers it, so you are not asked again until its cookies are deleted.
-- Each person sees only their own cards and gets only their own reminders, on their own phones.
-- Typing the same name on another device, or after deleting cookies, opens the same cards. Case, spaces and accents don't matter ("Mama" = "mamă"), so there are never two users with the same name.
-- There is no password: anyone who types your name sees your cards. Use it on a home network and do not forward the port on your router.
-- **Schimba**, next to your name, switches user on that device.
-- The Windows notification on the PC is only for the user last logged in from a browser on that PC.
-- Cards and phones from before users existed go to the first person who logs in after the update.
-- Each address (`localhost`, the PC's name, its IP) asks for the name once.
 
-## Good to know
+## Mai multi utilizatori per retea
 
-- The crayon on a card edits it. A new frequency counts from the last reminder: 30 changed to 45 minutes after a 10:30 reminder gives 11:15.
-- Drag the dots in a card's corner to reorder the cards. The order is saved and shared by all your devices; new cards go on top.
-- The PC must be awake. Reminders missed during sleep are dropped and do not count as skips.
-- A reminder lights up its card until someone presses **Hell Yeah**. Each further reminder before that adds a skip, and each press removes one. The button stays until nothing is left. **Hell Nah**, under it, also removes one when you can't do the activity, but does not count as a Hell Yeah.
-- The Windows notification appears only on the PC running the server. Other devices beep only while the page is open; for phones, set up ntfy (above).
-- Focus Assist / Do Not Disturb can hide notifications.
-- Cards are stored in `%LOCALAPPDATA%\MoveYoSelf\data.json`. Copy that file to back them up. Problems are logged in `app.log` beside it.
+- Prima data cand un device deschide pagina, te va intreba numele. Browser-ul va retine acest nume si nu vei mai fi intrebat.
+- Fiecare persoana isi va vedea propriile carduri si va primi notificari legate strict de activitatile lor.
+- Daca vei pune acelasi nume pe 2 device-uri, vei vedea aceleasi carduri. Nu conteaza daca adaugi diacritice sau litere mari/mici in nume (ex: "Mama" = "mamă").
+- Nu exista parola, daca cineva conectat la retea va accesa link-ul si va introduce acelasi nume ca un alt utilizator, acesta va vedea card-urile.
+- Butonul **Schimba** de langa numele tau te va "deloga" de pe acel device si vei fi intrebat din nou de nume.
 
-## Stop and uninstall
+## Tips&Tricks
 
-Press Win+R and run:
+- Poti edita cardurile cu butonul creion. Daca schimbi frecventa unei activitati, noul timp se va calcula de la ultima declansare a activitatii, nu de la momentul edit-ului.
+- Poti schimba ordinea de afisare a card-urilor, si aceasta ordine va persista pe toate device-urile pe care esti conectat cu acel cont.
+- Daca PC-ul server nu este pornit, reminderele care ar fi fost declansate in acest timp nu sunt numarate ca skip.
+- Cand se ajunge la timpul pentru a face o activitate, card-ul respectiv se aprinde si ramane aprins pana este apasat butonul **Hell Yeah**. Daca acesta ramane aprins si se ajunge din nou la timpul de indeplinire al activitatii, card-ul va afisa cate skip-uri ai adunat. Butonul **Hell Nah** va scadea numarul de skip-uri fara a incrementa in statistici numarul de realizari al activitatii in ziua respectiva.
+- Moduri de tip Do Not Disturb pot impiedica notificarile din a functiona pe device-ul respectiv.
+- Toate datele de la toate device-urile sunt tinute in PC-ul server in `%LOCALAPPDATA%\MoveYoSelf\data.json`. Daca se doreste mutarea server-ului pe un alt PC si se doreste pastrarea datelor, acestea pot fi transferate catre noul PC, iar datele nu se vor pierde in urma mutarii.
+
+## Stop & uninstall
+
+Apasa Win+R si scrie acolo:
 
 ```
 "%LOCALAPPDATA%\MoveYoSelf\MoveYoSelf.exe" --uninstall
 ```
+si da Enter.
 
-This stops the server and removes it from startup. Your cards stay in `%LOCALAPPDATA%\MoveYoSelf`; delete that folder to remove everything.
-
-## Development (Node 22)
-
-```
-npm install
-npm start       # http://localhost:4747, data in ./data.json
-npm test
-npm run build   # dist/MoveYoSelf.exe
-```
-
-`PORT` and `DATA_DIR` environment variables override the defaults.
+Asa server-ul se opreste si este dezinstalat. Datele vor ramane in `%LOCALAPPDATA%\MoveYoSelf`; se poate sterge si acest folder cu totul, astfel toate datele adunate despre activitati sunt sterse si nu raman nicaieri altundeva.
