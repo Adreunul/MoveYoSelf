@@ -1,0 +1,676 @@
+:root {
+  --bg: #f4efe4;
+  --card: #fffdf8;
+  --ink: #23201b;
+  --muted: #6d655a;
+  --line: #d9d0c0;
+  --accent: #c8401c;
+  --on-accent: #ffffff;
+  --ice: #dff1fb;
+  --ice-line: #8cc8e8;
+  --ice-ink: #1d4e6b;
+  --sun: #ffe0a3;
+  --sun-line: #eaa648;
+  --sun-ink: #6b3f00;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1916;
+    --card: #282520;
+    --ink: #f4efe4;
+    --muted: #b0a799;
+    --line: #48423a;
+    --accent: #ff8a5f;
+    --on-accent: #23201b;
+    --ice: #15303e;
+    --ice-line: #3a7799;
+    --ice-ink: #cfeaf8;
+    --sun: #3d2b0f;
+    --sun-line: #a8741e;
+    --sun-ink: #ffd99a;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+/* No blue box over whatever a phone taps; buttons show their own state. */
+html { -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1.125rem/1.4 "Segoe UI", system-ui, sans-serif;
+  /* An app, not a document: taps and drags never select text... */
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* ...except what is typed, and what is there to be copied: the links for other devices
+   and the phone's ntfy name. (Safari won't type into a field that can't be selected.) */
+input, #links {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+main {
+  width: min(100% - 2rem, 30rem);
+  margin: auto;
+  /* Room for the phone notch (about 2rem) hanging above, plus a gap below it. */
+  padding: 3.25rem 0 2rem;
+}
+
+.card {
+  position: relative;
+  padding: 1.75rem;
+  margin-bottom: 1rem;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 1.25rem;
+}
+
+/* Above the cards, so a new card slides out from underneath it. */
+#wizard { z-index: 1; min-height: 12rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; justify-content: center; }
+#wizard section > label, #login > label, h2 {
+  display: block;
+  margin: 0 2.5rem 1rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.row { display: flex; align-items: center; justify-content: center; gap: .6rem; }
+
+input, button { font: inherit; color: inherit; }
+input:not([type=radio]) {
+  min-width: 0;
+  min-height: 3rem;
+  padding: .5rem .75rem;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: .75rem;
+}
+#name, #login-name { flex: 1; }
+#hours { flex: 1; min-width: 0; }
+.time {
+  flex: 1;
+  min-width: 0;
+  padding: .4rem .3rem .3rem;
+  text-align: center;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: .75rem;
+}
+.time:focus-within { border-color: var(--accent); }
+.time small { display: block; color: var(--muted); font-size: .8rem; }
+.clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.segment { position: relative; }
+.segment input:not([type=radio]) {
+  width: 2.6rem;
+  min-height: 2.4rem;
+  padding: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  border: 0;
+  border-radius: .5rem;
+  outline: none;
+}
+.segment input:not([type=radio]):focus { background: var(--line); }
+.segment input[aria-invalid=true] { color: var(--accent); text-decoration: underline wavy; }
+
+.options {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + .6rem);
+  left: 50%;
+  width: 4.5rem;
+  max-height: 12.5rem;
+  padding: .3rem;
+  transform: translateX(-50%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: .75rem;
+  box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .3);
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+.options div { padding: .45rem 0; border-radius: .5rem; cursor: pointer; }
+.options div:hover { background: var(--line); }
+.options [aria-selected=true] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+#every { width: 6rem; text-align: center; }
+/* In seconds: up / down buttons inside the field's right edge, 15 seconds a tap. */
+.spin { position: relative; display: inline-flex; }
+.spin:has(.spin-buttons:not([hidden])) #every { width: 7.5rem; padding-right: 2.4rem; }
+.spin-buttons {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  width: 2rem;
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid var(--line);
+}
+.spin-buttons button { flex: 1; border-radius: 0; display: flex; align-items: center; justify-content: center; }
+.spin-buttons button:first-child { border-bottom: 1px solid var(--line); border-top-right-radius: .6rem; }
+.spin-buttons button:last-child { border-top: 1px solid var(--line); border-bottom-right-radius: .6rem; }
+.spin-buttons button:hover { background: var(--line); }
+.spin-buttons button:disabled { opacity: .35; cursor: default; background: none; }
+/* Drawn triangles, so every phone shows the same arrow. */
+.spin-buttons button::before {
+  content: "";
+  border-left: .35rem solid transparent;
+  border-right: .35rem solid transparent;
+}
+#every-up::before { border-bottom: .4rem solid currentColor; }
+#every-down::before { border-top: .4rem solid currentColor; }
+/* The unit after the frequency: a tap switches minute / zile / secunde. */
+#every-unit {
+  min-height: 3rem;
+  padding: 0 .5rem;
+  white-space: nowrap;
+  text-decoration: underline dotted;
+  text-underline-offset: .3em;
+}
+#every-unit:not(:disabled):hover { color: var(--accent); }
+/* Locked (days typed, or no other unit fits): plain text, nothing to tap. */
+#every-unit:disabled { opacity: 1; cursor: default; text-decoration: none; }
+
+button { cursor: pointer; border: 0; border-radius: .75rem; background: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.next, #save, #confirm { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.next { flex: none; width: 3rem; height: 3rem; font-size: 1.4rem; }
+#save, #confirm { width: 100%; min-height: 3.25rem; margin-top: 1.25rem; font-size: 1.25rem; }
+button:disabled { opacity: .5; cursor: default; }
+
+.icon {
+  position: absolute;
+  top: .6rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+#back { left: .6rem; }
+.delete { right: .6rem; }
+.edit { right: .6rem; top: 3.35rem; }
+
+/* Drag handle: six dots in the card's corner, with a larger area to grab. */
+.grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+.grip::before {
+  content: "";
+  position: absolute;
+  top: .65rem;
+  left: .75rem;
+  width: .75rem;
+  height: 1.125rem;
+  background: radial-gradient(circle, currentColor 1.6px, transparent 2.1px) 0 0 / .375rem .375rem;
+}
+/* Highlighted only while held. Phones keep :hover after a tap, so hover counts only
+   with a real mouse. */
+@media (hover: hover) {
+  .grip:hover { color: var(--ink); }
+}
+.alert .grip { color: var(--on-accent); }
+/* Dragging lifts the card: it grows 5%, the others shrink 5%, and the cards just around it
+   blur, as if seen past the card held above them. `scale` adds to the translate the drag
+   sets in `transform`. */
+.activity { transition: scale .2s ease; }
+.arranging .activity { scale: .95; }
+.arranging .activity.dragging { scale: 1.05; }
+.dragging { z-index: 2; box-shadow: 0 1rem 2.5rem rgb(0 0 0 / .45); }
+.dragging::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem -1.5rem;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  /* Strongest at the card, fading out a little above, below and to the sides. The card's
+     own area (the padding, border included) is cut out, so the card itself stays sharp. */
+  padding: calc(2.5rem + 2px) calc(1.5rem + 2px);
+  -webkit-mask-image: linear-gradient(#000 0 0), radial-gradient(farthest-side, #000 65%, transparent);
+  mask-image: linear-gradient(#000 0 0), radial-gradient(farthest-side, #000 65%, transparent);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity { transition: none; }
+}
+.dragging .grip { cursor: grabbing; color: var(--ink); }
+.alert.dragging .grip { color: var(--on-accent); }
+
+.field {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: .5rem;
+  padding: .4rem .75rem;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border: 2px solid var(--line);
+}
+.field:hover { border-color: var(--accent); color: var(--accent); }
+.field.title { width: calc(100% - 5rem); margin: 0 auto; font-size: 1.6rem; font-weight: 700; }
+
+.toggle {
+  display: flex;
+  padding: .25rem;
+  margin-bottom: 1rem;
+  background: var(--bg);
+  border-radius: .9rem;
+}
+.toggle label { flex: 1; }
+.toggle input { position: absolute; opacity: 0; }
+.toggle span {
+  display: block;
+  padding: .6rem;
+  text-align: center;
+  border-radius: .7rem;
+  cursor: pointer;
+}
+.toggle input:checked + span { background: var(--ink); color: var(--card); font-weight: 600; }
+.toggle input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.activity h2 { margin: 0; text-align: left; overflow-wrap: anywhere; }
+/* The name, with the fold button right after it on a paused card. */
+.title-row { display: flex; align-items: center; gap: .25rem; margin: 0 2.5rem .25rem 0; }
+.fold {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--muted);
+}
+.fold:hover { color: var(--ink); }
+/* Up while open (fold it away), down while folded (open it). */
+.fold[aria-expanded=true] .chevron { margin-top: .2rem; transform: rotate(225deg); }
+.paused .fold { color: var(--ice-ink); }
+/* Folded: just tall enough for delete above play in the right corner. Play is a quarter
+   smaller here (3.25rem → 2.45rem), icon included, so the folded card is shorter. */
+.activity.collapsed { min-height: 6.5rem; padding-bottom: 1rem; }
+.collapsed .pause {
+  position: absolute;
+  right: .6rem;
+  bottom: .6rem;
+  transform: scale(.75);
+  transform-origin: bottom right;
+}
+.activity p { margin: 0 2.5rem 0 0; color: var(--muted); }
+.activity .now { margin-top: .75rem; color: var(--ink); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.alert { background: var(--accent); border-color: var(--accent); box-shadow: 0 .6rem 1.5rem rgb(0 0 0 / .3); }
+.activity .skips { font-weight: 700; }
+.activity .now { font-size: 1.3rem; font-weight: 700; }
+.alert, .alert p, .alert .now, .alert .icon { color: var(--on-accent); }
+
+/* Hell Yeahs today; tapped, the last 7 days. */
+.activity .tally {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 auto 0 -.4rem;
+  text-align: left;
+  padding: .2rem .4rem;
+  font-size: .95rem;
+  color: var(--muted);
+}
+.activity .tally:hover { color: var(--ink); }
+.tally[aria-expanded=true] .chevron { margin-top: .2rem; transform: rotate(225deg); }
+.history {
+  margin: .6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .95rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.history li { display: flex; justify-content: space-between; padding: .2rem 0; border-bottom: 1px solid var(--line); }
+.history li:last-child { border-bottom: 0; }
+.history .today { color: var(--ink); font-weight: 700; }
+.alert .tally, .alert .tally:hover, .alert .history, .alert .history .today { color: var(--on-accent); }
+.alert .history li { border-color: rgb(255 255 255 / .35); }
+
+/* Bottom row: tally on the left; time left and pause / play in the bottom-right corner.
+   The row reaches into the card's padding so the button sits .6rem from the corner. */
+.card-foot {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: .75rem -1.15rem 0 0;
+}
+.card-foot:not(:has(.tally[aria-expanded=true])) { margin-bottom: -1.15rem; }
+.activity .left {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.45rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.activity .pause {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.activity .pause:hover { color: var(--ink); border-color: var(--ink); }
+/* The timer and its restart arrow, left of it, framed together as one control. */
+.activity .timer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  /* The frame's right side sits in the gap before pause / play, so the time stays put. */
+  padding: 0 .25rem 0 0;
+  margin-right: -.375rem;
+  border: .125rem solid var(--line);
+  border-radius: 1.4rem;
+}
+.activity .restart {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.activity .restart:not(:disabled):hover { color: var(--ink); }
+/* Asking to restart: the frame keeps its size and splits into × (keep) and ↻ (restart),
+   coloured like the restart arrow. They fade slowly over the 3 seconds they wait,
+   then the arrow and the time fade back in. */
+.activity .timer { position: relative; }
+.timer.asking > :not(.choice) { visibility: hidden; }
+.timer .choice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  animation: choice-wait 3s ease-in forwards;
+}
+.timer .choice button {
+  flex: 1;
+  border-radius: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.timer .choice button:hover { color: var(--ink); }
+.timer.back > :not(.choice) { animation: timer-back .4s ease-out; }
+@keyframes choice-wait {
+  from { opacity: 0; }
+  5% { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes timer-back { from { opacity: 0; } }
+.alert .timer .choice button { color: var(--on-accent); }
+.paused .timer .choice button { color: var(--ice-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .timer .choice, .timer.back > :not(.choice) { animation: none; }
+}
+.alert .timer { border-color: var(--on-accent); }
+.alert .restart { color: var(--on-accent); }
+.paused .timer { border-color: var(--ice-line); }
+.paused .restart { color: var(--ice-ink); }
+/* Drawn shapes, not characters, so every phone shows the same plain icon. */
+.pause::before { content: ""; display: block; margin: auto; box-sizing: border-box; }
+.pause[aria-pressed=false]::before {
+  width: .8rem;
+  height: 1.05rem;
+  border-left: .28rem solid currentColor;
+  border-right: .28rem solid currentColor;
+}
+.pause[aria-pressed=true]::before {
+  width: 0;
+  height: 0;
+  margin-left: calc(50% - .3rem); /* a triangle looks centred a little right of the middle */
+  border-style: solid;
+  border-width: .6rem 0 .6rem .95rem;
+  border-color: transparent transparent transparent currentColor;
+}
+.alert .pause { color: var(--on-accent); border-color: currentColor; }
+.alert .left { color: var(--on-accent); }
+
+/* A paused card is frozen: icy blue, even with skips waiting. */
+.paused, .paused.alert {
+  background: var(--ice);
+  border-color: var(--ice-line);
+  box-shadow: none;
+}
+.paused, .paused p, .paused .now, .paused .icon, .paused .grip, .paused .tally,
+.paused .tally:hover, .paused .history, .paused .history .today, .paused .pause, .paused .left {
+  color: var(--ice-ink);
+}
+.paused .history li { border-color: var(--ice-line); }
+.paused .pause { border-color: var(--ice-ink); background: var(--card); }
+.paused .done { background: var(--ice-ink); color: var(--ice); }
+
+/* A card that starts later waits in warm yellow-orange, even with skips waiting. No pause and
+   no restart yet: the timer's frame keeps its left edge and stretches over the corner where
+   pause / play sits (3.25rem button + .6rem gap - .375rem overlap), the time in its middle. */
+.pending, .pending.alert {
+  background: var(--sun);
+  border-color: var(--sun-line);
+  box-shadow: none;
+}
+.pending, .pending p, .pending .now, .pending .icon, .pending .grip, .pending .tally,
+.pending .tally:hover, .pending .history, .pending .history .today, .pending .left, .pending .fold {
+  color: var(--sun-ink);
+}
+.pending .history li { border-color: var(--sun-line); }
+.pending .done { background: var(--sun-ink); color: var(--sun); }
+.pending .timer {
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 3.1rem;
+  margin-right: 0;
+  border-color: var(--sun-line);
+}
+/* Folded: the time left sits in the corner where play sits on a frozen card. */
+.pending.collapsed .timer {
+  position: absolute;
+  right: .6rem;
+  bottom: .6rem;
+  min-height: 2.25rem;
+  padding: 0 .9rem;
+}
+.pending.collapsed .left { font-size: 1.15rem; }
+
+/* Start step: the day beside the hour. */
+.time.day { display: block; }
+.day input:not([type=radio]) {
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: none;
+  border: 0;
+  outline: none;
+}
+#later { margin-bottom: 0; }
+
+.done {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 1rem;
+  background: var(--on-accent);
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.done:focus-visible { outline-color: var(--on-accent); }
+/* Hell Nah: under Hell Yeah, a third as wide (never narrower than its words) and a bit
+   lower, only an outline. */
+.nah {
+  display: block;
+  width: 33%;
+  min-width: max-content;
+  padding: 0 .75rem;
+  min-height: 2.6rem;
+  margin: .6rem auto 0;
+  background: none;
+  border: 2px solid var(--on-accent);
+  color: var(--on-accent);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.nah:focus-visible { outline-color: var(--on-accent); }
+.paused .nah { border-color: var(--ice-ink); color: var(--ice-ink); }
+.pending .nah { border-color: var(--sun-ink); color: var(--sun-ink); }
+
+/* The card grows to reveal the button, with a small hop. */
+.reveal { display: grid; grid-template-rows: 1fr; }
+.reveal > div { min-height: 0; }
+.rang { animation: hop .6s ease-out; }
+.rang:not(:has(.skips)) .reveal { animation: grow .4s ease-out; }
+.rang:not(:has(.skips)) .reveal > div { animation: clip .4s; }
+@keyframes hop { 40% { transform: translateY(-.6rem) scale(1.02); } }
+@keyframes grow { from { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes clip { from, to { overflow: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .rang, .rang .reveal, .rang .reveal > div { animation: none !important; }
+}
+
+/* Phone notifications: a notch hanging from the top edge. Closed, the drawer is 0 px tall,
+   so nothing moves; open, it grows and pushes the page down smoothly. */
+#phone { position: relative; z-index: 3; }
+.drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+.drawer > div { min-height: 0; overflow: hidden; }
+#phone.open .drawer { grid-template-rows: 1fr; }
+#phone-form {
+  width: min(100% - 2rem, 30rem);
+  margin: .75rem auto 0;
+  padding: 1.25rem;
+}
+#phone-form p { margin: 0 0 .75rem; color: var(--muted); font-size: 1rem; }
+#topic { width: 100%; margin-bottom: .75rem; }
+#topic:read-only { color: var(--ink); font-weight: 700; cursor: copy; }
+#phone-form .row { flex-wrap: wrap; }
+#phone-form button { flex: 1; min-height: 3rem; font-weight: 700; }
+.primary { background: var(--accent); color: var(--on-accent); }
+.secondary { border: 2px solid var(--line); }
+#phone-all { margin-top: 1rem; padding-top: 1rem; border-top: 2px solid var(--line); text-align: center; }
+#phone-off-all { width: 100%; }
+#phone-list { list-style: none; margin: 0 0 .75rem; padding: 0; text-align: left; }
+#phone-list:empty { display: none; }
+#phone-list li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .25rem 0 .25rem .75rem;
+  border-bottom: 1px solid var(--line);
+}
+#phone-list span { flex: 1; overflow-wrap: anywhere; font-weight: 700; }
+#phone-form .phone-remove { flex: none; min-height: 2.5rem; width: 2.5rem; color: var(--muted); font-size: 1.4rem; }
+#phone-form .phone-remove:hover { color: var(--accent); }
+#phone-form #phone-status { margin: .75rem 0 0; text-align: center; color: var(--ink); }
+#phone-form #phone-status:empty { display: none; }
+
+#phone-toggle {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 1.9rem;
+  padding: 0 1rem .1rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 .9rem .9rem;
+}
+#phone-toggle:hover, #phone.open #phone-toggle { color: var(--ink); }
+#phone-state { font-weight: 400; }
+#phone-state.on::before {
+  content: "";
+  display: inline-block;
+  width: .5rem;
+  height: .5rem;
+  margin-right: .3rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: .05rem;
+}
+.chevron {
+  width: .45rem;
+  height: .45rem;
+  margin-top: -.2rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform .3s ease, margin .3s ease;
+}
+#phone.open .chevron { margin-top: .2rem; transform: rotate(225deg); }
+@media (prefers-reduced-motion: reduce) {
+  .drawer, .chevron { transition: none; }
+}
+
+#error, #offline, #login-error { margin: 1rem 0 0; text-align: center; color: var(--accent); }
+#offline { margin: 0 0 1rem; }
+
+footer {
+  padding: 1rem;
+  text-align: center;
+  font-size: .9rem;
+  color: var(--muted);
+}
+footer a { color: inherit; margin: 0 .4rem; display: inline-block; }
+
+/* --- Who is using this device: asked once, then kept in a cookie --- */
+#login { margin-bottom: 1.5rem; }
+#login .hint { margin: 1rem 0 0; text-align: center; color: var(--muted); font-size: .95rem; }
+#user { margin: 0 0 1rem; text-align: center; color: var(--muted); }
+#user b { color: var(--ink); }
+#hello:empty { display: none; }
+#logout { padding: .25rem .4rem; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+#logout:hover { color: var(--accent); }
+/* Until the page knows who it is for, nothing of anyone's shows. */
+.logged-out #phone, .logged-out #wizard, .logged-out #activities,
+.logged-out #user, .logged-out footer { display: none; }

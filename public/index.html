@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoveYoSelf</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="logged-out">
+  <header id="phone">
+    <div id="phone-panel" class="drawer" inert>
+      <div>
+        <form id="phone-form" class="card" novalidate>
+          <div id="phone-self" hidden>
+            <p>Instaleaza aplicatia <b>ntfy</b> pe telefon si aboneaza-te la numele de mai jos.</p>
+            <input id="topic" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false"
+              placeholder="nume nou (generat automat)" aria-label="Nume ntfy pentru acest telefon">
+            <div class="row">
+              <button id="phone-on" class="primary">Activeaza pe acest telefon</button>
+              <button type="button" id="phone-test" class="primary" hidden>Trimite test</button>
+              <button type="button" id="phone-off" class="secondary" hidden>Dezactiveaza</button>
+            </div>
+          </div>
+          <p id="phone-elsewhere" hidden>Notificarile se activeaza de pe telefon: deschide aceasta pagina pe telefon, din aceeasi retea.</p>
+          <div id="phone-all" hidden>
+            <p id="phone-count"></p>
+            <ul id="phone-list"></ul>
+            <button type="button" id="phone-off-all" class="secondary">Dezactiveaza toate telefoanele mele</button>
+          </div>
+          <p id="phone-status" role="status"></p>
+        </form>
+      </div>
+    </div>
+    <button type="button" id="phone-toggle" aria-expanded="false" aria-controls="phone-panel">
+      Notificari pe telefon <span id="phone-state"></span><span class="chevron" aria-hidden="true"></span>
+    </button>
+  </header>
+  <main>
+    <p id="offline" role="status" hidden>Nu ma pot conecta la server. Incerc din nou...</p>
+    <form id="login" class="card" novalidate hidden>
+      <label for="login-name">Cum te cheama?</label>
+      <div class="row">
+        <input id="login-name" maxlength="30" autocomplete="nickname" placeholder="Adrian">
+        <button class="next" aria-label="Intra">&rarr;</button>
+      </div>
+      <p class="hint">Fara parola: acelasi nume iti deschide cardurile pe orice dispozitiv.</p>
+      <p id="login-error" role="alert" hidden></p>
+    </form>
+    <p id="user"><span id="hello" role="status"></span> <b id="user-name"></b> &middot;
+      <button type="button" id="logout">Schimba</button></p>
+    <form id="wizard" class="card" novalidate>
+      <button type="button" id="back" class="icon" aria-label="Inapoi" hidden>&larr;</button>
+
+      <section data-step="0">
+        <label for="name">Ce vrei sa faci ?</label>
+        <div class="row">
+          <input id="name" maxlength="80" autocomplete="off" placeholder="10 flotari">
+          <button class="next" aria-label="Mai departe">&rarr;</button>
+        </div>
+      </section>
+
+      <section data-step="1" hidden>
+        <h2 id="when">Cand ?</h2>
+        <div class="toggle" role="radiogroup" aria-labelledby="when">
+          <label><input type="radio" name="mode" value="always" checked><span>Mereu</span></label>
+          <label><input type="radio" name="mode" value="window"><span>Interval orar</span></label>
+        </div>
+        <div class="row">
+          <div id="hours" class="row" hidden>
+            <div class="time" id="from" role="group" aria-label="De la"><small>De la</small></div>
+            <div class="time" id="to" role="group" aria-label="Pana la"><small>Pana la</small></div>
+          </div>
+          <button class="next" aria-label="Mai departe">&rarr;</button>
+        </div>
+      </section>
+
+      <section data-step="2" hidden>
+        <label for="every">Cat de des?</label>
+        <div class="row">
+          <span>La fiecare</span>
+          <span class="spin">
+            <input id="every" inputmode="decimal" autocomplete="off">
+            <span class="spin-buttons" id="every-spin" hidden>
+              <button type="button" id="every-up" aria-label="Plus 15 secunde"></button>
+              <button type="button" id="every-down" aria-label="Minus 15 secunde"></button>
+            </span>
+          </span>
+          <button type="button" id="every-unit" aria-live="polite">minute</button>
+          <button class="next" aria-label="Mai departe">&rarr;</button>
+        </div>
+      </section>
+
+      <section data-step="3" hidden>
+        <h2 id="since">Incepand de cand ?</h2>
+        <div class="toggle" role="radiogroup" aria-labelledby="since">
+          <label><input type="radio" name="start" value="now" checked><span>Acum</span></label>
+          <label><input type="radio" name="start" value="later"><span>Mai tarziu</span></label>
+        </div>
+        <div id="later" class="row" hidden>
+          <label class="time day"><small>Ziua</small><input type="date" id="start-day" required></label>
+          <div class="time" id="start-time" role="group" aria-label="La ora"><small>La ora</small></div>
+        </div>
+        <button id="save">Tanc</button>
+      </section>
+
+      <section data-step="4" hidden>
+        <button type="button" class="field title" data-goto="0"></button>
+        <button type="button" class="field" data-goto="1"></button>
+        <button type="button" class="field" data-goto="2"></button>
+        <button type="button" class="field" data-goto="3"></button>
+      </section>
+
+      <button id="confirm" hidden>Ok</button>
+
+      <p id="error" role="alert" hidden></p>
+    </form>
+
+    <div id="activities"></div>
+  </main>
+  <footer>De pe alt dispozitiv din retea: <span id="links"></span></footer>
+  <script src="/time-field.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
